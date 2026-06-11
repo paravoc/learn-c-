@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>C++ Type Lab</title>
+    <link rel="stylesheet" href="styles.css?v=quiz-1" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">blind typing trainer</p>
+          <h1>C++ Type Lab</h1>
+        </div>
+
+        <div class="session-controls" data-workspace-panel="typing" aria-label="Настройки тренировки">
+          <div class="segmented" id="durationControls" aria-label="Длительность">
+            <button class="segment" data-duration="30" type="button">30с</button>
+            <button class="segment active" data-duration="60" type="button">60с</button>
+            <button class="segment" data-duration="120" type="button">120с</button>
+            <button class="segment" data-duration="free" type="button">∞</button>
+          </div>
+
+          <label class="select-label" for="modeSelect">
+            <span>набор</span>
+            <select id="modeSelect">
+              <option value="mixed">mixed</option>
+              <option value="core">core</option>
+              <option value="stl">stl</option>
+              <option value="syntax">syntax</option>
+              <option value="algorithms">algorithms</option>
+              <option value="battle">battle cp</option>
+            </select>
+          </label>
+
+          <button class="icon-button" id="restartButton" type="button" title="Новый тест">
+            <span aria-hidden="true">↻</span>
+            <span>restart</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="workspace-switch" id="workspaceSwitch" aria-label="Разделы тренажёра">
+        <button class="workspace-tab active" data-workspace="typing" type="button">Слепая печать</button>
+        <button class="workspace-tab" data-workspace="templates" type="button">Шаблоны</button>
+        <button class="workspace-tab" data-workspace="tasks" type="button">Задачи</button>
+        <button class="workspace-tab" data-workspace="tests" type="button">Мини-тесты</button>
+      </nav>
+
+      <section class="typing-panel" data-workspace-panel="typing" id="typingPanel" tabindex="0" aria-label="Поле тренировки печати">
+        <div class="panel-status">
+          <span id="stateBadge" class="state-badge ready">ready</span>
+          <span id="progressValue">0%</span>
+        </div>
+
+        <div class="text-viewport" id="textViewport">
+          <div class="word-rail" id="wordRail"></div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </section>
+
+      <section class="metrics-grid" data-workspace-panel="typing" aria-label="Текущие метрики">
+        <article class="metric primary">
+          <span class="metric-label">wpm</span>
+          <strong id="wpmValue">0</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">raw</span>
+          <strong id="rawValue">0</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">chars</span>
+          <strong id="charCountValue">0/0</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">accuracy</span>
+          <strong id="accuracyValue">100%</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">time</span>
+          <strong id="timeValue">60</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">errors</span>
+          <strong id="errorValue">0</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">consistency</span>
+          <strong id="consistencyValue">100%</strong>
+        </article>
+      </section>
+
+      <section class="details-grid" data-workspace-panel="typing" aria-label="Подробные метрики">
+        <article class="detail-panel">
+          <h2>characters</h2>
+          <dl class="stats-list">
+            <div>
+              <dt>correct</dt>
+              <dd id="correctChars">0</dd>
+            </div>
+            <div>
+              <dt>incorrect</dt>
+              <dd id="incorrectChars">0</dd>
+            </div>
+            <div>
+              <dt>extra</dt>
+              <dd id="extraChars">0</dd>
+            </div>
+            <div>
+              <dt>missed</dt>
+              <dd id="missedChars">0</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="detail-panel">
+          <h2>session</h2>
+          <dl class="stats-list">
+            <div>
+              <dt>cpm</dt>
+              <dd id="cpmValue">0</dd>
+            </div>
+            <div>
+              <dt>typed</dt>
+              <dd id="typedChars">0</dd>
+            </div>
+            <div>
+              <dt>backspace</dt>
+              <dd id="backspaceValue">0</dd>
+            </div>
+            <div>
+              <dt>streak</dt>
+              <dd id="streakValue">0</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="detail-panel wide">
+          <h2>history</h2>
+          <div class="history-list" id="historyList"></div>
+        </article>
+      </section>
+
+      <section class="drill-panel" data-workspace-panel="drill" data-drill-section="templates" hidden aria-label="Обучалка команд C++">
+        <div class="drill-header">
+          <div>
+            <p class="eyebrow" id="drillEyebrow">template drill</p>
+            <h2 id="drillPanelTitle">Шаблоны C++ без таймера</h2>
+          </div>
+
+          <div class="drill-controls">
+            <label class="select-label" for="drillCategorySelect">
+              <span id="drillTopicLabel">template</span>
+              <select id="drillCategorySelect"></select>
+            </label>
+            <button class="icon-button drill-nav-button" id="drillPrevButton" type="button" data-cursor-mode="button">prev</button>
+            <button class="icon-button drill-nav-button" id="drillNextButton" type="button" data-cursor-mode="button">next</button>
+            <button class="icon-button drill-nav-button" id="drillShuffleButton" type="button" data-cursor-mode="button">random</button>
+            <button class="icon-button" id="drillTypeButton" type="button" data-cursor-mode="button">type line</button>
+          </div>
+        </div>
+
+        <div class="drill-searchbar">
+          <label class="drill-search-label" for="drillSearchInput">
+            <span>search</span>
+            <input
+              id="drillSearchInput"
+              type="search"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="sort, map, ranges, dfs..."
+            />
+          </label>
+          <div class="drill-search-results" id="drillSearchResults" hidden></div>
+        </div>
+
+        <section class="drill-catalog" id="drillCatalog" aria-label="Список задач и шаблонов">
+          <div class="drill-catalog-head">
+            <div>
+              <span class="metric-label" id="drillCatalogLabel">library</span>
+              <strong id="drillCatalogTitle">Все элементы</strong>
+            </div>
+            <span class="drill-catalog-count" id="drillCatalogCount">0</span>
+          </div>
+          <div class="drill-catalog-list" id="drillCatalogList"></div>
+        </section>
+
+        <article class="task-condition-panel" id="taskConditionPanel" hidden>
+          <div class="task-condition-head">
+            <span class="metric-label">condition</span>
+            <strong id="taskConditionTitle">-</strong>
+          </div>
+          <p id="taskConditionText"></p>
+        </article>
+
+        <div class="drill-layout">
+          <article class="drill-task">
+            <div class="drill-task-head">
+              <div>
+                <span class="metric-label" id="drillCurrentLabel">current template</span>
+                <strong id="drillTitle">-</strong>
+              </div>
+              <div class="drill-task-actions">
+                <button class="icon-button compact favorite-button" id="drillFavoriteButton" type="button" title="Избранное">
+                  <span aria-hidden="true">☆</span>
+                </button>
+                <button class="icon-button hint-button" id="drillHintButton" type="button" title="Скрыть подсказку">
+                  <span>hide hint</span>
+                </button>
+                <span id="drillCounter">0/0</span>
+              </div>
+            </div>
+            <p class="drill-description" id="drillDescription"></p>
+            <pre class="drill-code"><code id="drillTargetCode"></code></pre>
+          </article>
+
+          <article class="drill-input-panel">
+            <div class="drill-task-head">
+              <div>
+                <span class="metric-label" id="drillInputLabel">rewrite here</span>
+                <strong id="drillStatus">practice</strong>
+              </div>
+              <button class="icon-button compact" id="drillClearButton" type="button" title="Очистить">
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+            <div class="drill-editor">
+              <pre class="drill-input-highlight" id="drillInputHighlight" aria-hidden="true"></pre>
+              <textarea
+                id="drillInput"
+                spellcheck="false"
+                autocomplete="off"
+                autocapitalize="off"
+              aria-label="Поле для переписывания команды"
+              ></textarea>
+              <div class="code-suggest-panel" id="codeSuggestPanel" hidden></div>
+            </div>
+            <div class="drill-stats">
+              <span><b id="drillAccuracy">100%</b> accuracy</span>
+              <span><b id="drillChars">0/0</b> chars</span>
+              <span><b id="drillErrors">0</b> errors</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="quiz-panel" data-workspace-panel="tests" id="quizPanel" hidden tabindex="0" aria-label="Мини-тесты по C++">
+        <div class="quiz-header">
+          <div>
+            <p class="eyebrow">command quiz</p>
+            <h2>Мини-тесты по STL, контейнерам и алгоритмам</h2>
+          </div>
+
+          <div class="quiz-controls">
+            <label class="select-label" for="quizCategorySelect">
+              <span>topic</span>
+              <select id="quizCategorySelect"></select>
+            </label>
+            <button class="icon-button quiz-nav-button" id="quizPrevButton" type="button" data-cursor-mode="button">prev</button>
+            <button class="icon-button quiz-nav-button" id="quizNextButton" type="button" data-cursor-mode="button">next</button>
+            <button class="icon-button quiz-nav-button" id="quizShuffleButton" type="button" data-cursor-mode="button">random</button>
+            <button class="icon-button" id="quizResetButton" type="button" data-cursor-mode="button">reset</button>
+          </div>
+        </div>
+
+        <div class="quiz-layout">
+          <aside class="quiz-catalog" aria-label="Список вопросов">
+            <div class="quiz-catalog-head">
+              <div>
+                <span class="metric-label">question list</span>
+                <strong id="quizCatalogTitle">-</strong>
+              </div>
+              <span class="quiz-catalog-count" id="quizCatalogCount">0</span>
+            </div>
+            <div class="quiz-catalog-list" id="quizCatalogList"></div>
+          </aside>
+
+          <article class="quiz-card">
+            <div class="quiz-card-head">
+              <div>
+                <span class="metric-label">current question</span>
+                <strong id="quizTitle">-</strong>
+              </div>
+              <span id="quizCounter">0/0</span>
+            </div>
+
+            <p class="quiz-prompt" id="quizPrompt"></p>
+            <div class="quiz-choices" id="quizChoices"></div>
+
+            <div class="quiz-feedback" id="quizFeedback" hidden>
+              <strong id="quizFeedbackTitle">-</strong>
+              <p id="quizExplanation"></p>
+            </div>
+
+            <pre class="quiz-code"><code id="quizCode"></code></pre>
+
+            <div class="quiz-footer">
+              <div class="quiz-stats" aria-label="Статистика мини-тестов">
+                <span><b id="quizCorrect">0</b> correct</span>
+                <span><b id="quizTotal">0</b> answered</span>
+                <span><b id="quizAccuracy">100%</b> accuracy</span>
+              </div>
+              <button class="primary-button quiz-next-main" id="quizNextQuestionButton" type="button" data-cursor-mode="button">Следующий вопрос</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <div class="custom-cursor is-hidden" id="customCursor" aria-hidden="true">
+      <span class="custom-cursor-core"></span>
+      <span class="custom-cursor-label" id="customCursorLabel"></span>
+    </div>
+
+    <dialog class="result-dialog" id="resultDialog">
+      <div class="result-header">
+        <div>
+          <p class="eyebrow">test complete</p>
+          <h2>Результат</h2>
+        </div>
+        <button class="icon-button compact" id="closeResultButton" type="button" title="Закрыть">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <section class="result-grid" aria-label="Итоговые метрики">
+        <article>
+          <span>wpm</span>
+          <strong id="resultWpm">0</strong>
+        </article>
+        <article>
+          <span>raw</span>
+          <strong id="resultRaw">0</strong>
+        </article>
+        <article>
+          <span>chars</span>
+          <strong id="resultChars">0/0</strong>
+        </article>
+        <article>
+          <span>accuracy</span>
+          <strong id="resultAccuracy">0%</strong>
+        </article>
+        <article>
+          <span>errors</span>
+          <strong id="resultErrors">0</strong>
+        </article>
+      </section>
+
+      <canvas class="result-chart" id="resultChart" width="900" height="240" aria-label="График скорости"></canvas>
+
+      <section class="problem-panel">
+        <h3>problem tokens</h3>
+        <div class="problem-list" id="problemList"></div>
+      </section>
+
+      <button class="primary-button" id="againButton" type="button">Новый тест</button>
+    </dialog>
+
+    <script src="codebattle-tasks.js?v=quiz-1" defer></script>
+    <script src="app.js?v=quiz-1" defer></script>
+  </body>
+</html>
